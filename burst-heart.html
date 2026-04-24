@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You're in my heart ♥</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::after, *::before { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #1a001a 0%, #3d0030 40%, #700050 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: 'Lato', sans-serif;
+      overflow-x: hidden;
+      padding: 32px 20px 48px;
+      gap: 0;
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      color: #ffd6e8;
+      letter-spacing: 1px;
+      margin-bottom: 32px;
+      text-align: center;
+      animation: fadeSlideDown 1s ease forwards;
+      text-shadow: 0 0 20px rgba(255, 180, 210, 0.4);
+    }
+
+    /* ── HEART SCENE ── */
+    .heart-scene {
+      position: relative;
+      width: min(380px, 88vw);
+      height: min(380px, 88vw);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* SVG heart fills the scene */
+    .heart-scene svg.heart-shape {
+      position: absolute;
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 0 28px rgba(255, 58, 122, 0.55));
+      animation: heartbeat 1.8s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    /* Photo clipped to heart shape — sits on top of SVG */
+    .heart-photo-wrap {
+      position: absolute;
+      width: 74%; height: 74%;
+      z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .heart-photo-wrap svg.clip-heart {
+      position: absolute;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .heart-photo-wrap .photo-img {
+      width: 92%;
+      height: 92%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 245, 249, 0.9);
+      box-shadow:
+        0 0 0 6px rgba(255, 58, 122, 0.35),
+        0 0 0 12px rgba(255, 58, 122, 0.15),
+        0 8px 40px rgba(0, 0, 0, 0.5);
+      display: block;
+      transition: opacity 0.4s ease;
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+    .photo-placeholder {
+      width: 92%; height: 92%;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 245, 249, 0.5);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 8px;
+      background: rgba(255, 58, 122, 0.12);
+    }
+    .photo-placeholder span { font-size: clamp(2.2rem, 9vw, 3.2rem); }
+    .photo-placeholder p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      color: #ffd6e8; letter-spacing: 1px;
+    }
+
+    /* name ribbon below heart */
+    .name-ribbon {
+      margin-top: 18px;
+      background: linear-gradient(90deg, #ff3a7a, #c0005a);
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+      letter-spacing: 2px;
+      padding: 8px 28px;
+      border-radius: 30px;
+      box-shadow: 0 4px 20px rgba(255, 58, 122, 0.5);
+      z-index: 5;
+      animation: fadeSlideDown 1s 0.4s both;
+    }
+
+    /* ── GALLERY ── */
+    .gallery-label {
+      margin-top: 36px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 214, 232, 0.5);
+    }
+
+    .gallery {
+      display: flex; gap: 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .gallery-item {
+      width: 90px; height: 90px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 58, 122, 0.4);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      background: rgba(255, 58, 122, 0.1);
+      flex-shrink: 0;
+    }
+    .gallery-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-item:hover,
+    .gallery-item.selected {
+      transform: scale(1.08);
+      border-color: #ff3a7a;
+      box-shadow: 0 0 0 3px rgba(255, 58, 122, 0.3), 0 8px 24px rgba(255, 58, 122, 0.3);
+    }
+    .gallery-item.selected::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 2px #ff3a7a;
+    }
+
+    /* ── BACK BUTTON ── */
+    .btn-wrap {
+      margin-top: 32px; z-index: 5;
+    }
+    .back-btn {
+      padding: 13px 36px;
+      background: linear-gradient(90deg, #ff3a7a, #c0005a);
+      color: #fff; border: none; border-radius: 50px;
+      font-size: 14px; font-family: 'Lato', sans-serif;
+      font-weight: 400; letter-spacing: 1px;
+      cursor: pointer; text-decoration: none; display: inline-block;
+      transition: transform 0.2s ease, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(255, 58, 122, 0.4);
+    }
+    .back-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 32px rgba(255, 58, 122, 0.6);
+      color: #fff;
+    }
+
+    /* ── FLOATING HEARTS ── */
+    .float-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .fh { position: absolute; opacity: 0; animation: floatUp 3.5s ease-in infinite; }
+
+    /* ── SPARKLES ── */
+    .sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .sp { position: absolute; border-radius: 50%; opacity: 0; animation: sparkle 4s ease-in-out infinite; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14%       { transform: scale(1.07); }
+      28%       { transform: scale(1); }
+      42%       { transform: scale(1.04); }
+      70%       { transform: scale(1); }
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+      15%  { opacity: 0.85; }
+      100% { opacity: 0; transform: translateY(-140px) scale(1.3) rotate(25deg); }
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50%       { opacity: 0.6; transform: scale(1); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes photoSwap {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .swapping { animation: photoSwap 0.4s ease forwards; }
+
+    @media (max-width: 400px) {
+      .gallery-item { width: 72px; height: 72px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sparkles" id="sparkles"></div>
+  <div class="float-hearts" id="fhearts"></div>
+
+  <div class="title">You live inside my heart ♥</div>
+
+  <!-- ── HEART SCENE ── -->
+  <div class="heart-scene">
+
+    <!-- big decorative heart behind -->
+    <svg class="heart-shape" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 178 C100 178 12 118 12 58 C12 27 33 8 58 8 C74 8 89 17 100 30 C111 17 126 8 142 8 C167 8 188 27 188 58 C188 118 100 178 100 178Z"
+            fill="#db3a65" stroke="#ff6b9d" stroke-width="1.5"/>
+      <path d="M100 162 C100 162 26 110 26 62 C26 38 43 22 64 22 C77 22 90 30 100 44 C110 30 123 22 136 22 C157 22 174 38 174 62 C174 110 100 162 100 162Z"
+            fill="#ff3a7a" opacity="0.5"/>
+    </svg>
+
+    <!-- floating mini hearts -->
+    <div class="float-hearts" id="innerHearts" style="position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;border-radius:50%;"></div>
+
+    <!-- photo centered -->
+    <div class="heart-photo-wrap">
+      <img
+        class="photo-img"
+        id="mainPhoto"
+        src="gif1.jpeg"
+        alt="Ruchita"
+      />
+      <div class="photo-placeholder" id="photoPlaceholder" style="display:none;">
+        <span>🌸</span>
+        <p>Ruchita</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- name ribbon -->
+  <div class="name-ribbon">Ruchita ♥</div>
+
+  <!-- ── GALLERY ── -->
+  <p class="gallery-label">tap to see her</p>
+  <div class="gallery" id="gallery">
+    <div class="gallery-item selected" data-src="gif1.jpeg">
+      <img src="gif1.jpeg" alt="Photo 1">
+    </div>
+    <div class="gallery-item" data-src="gif2.jpeg">
+      <img src="gif2.jpeg" alt="Photo 2">
+    </div>
+  </div>
+
+  <div class="btn-wrap">
+    <a class="back-btn" href="no3.html">Go back</a>
+  </div>
+
+  <script>
+    /* sparkles */
+    const sp = document.getElementById('sparkles');
+    for(let i=0;i<32;i++){
+      const d=document.createElement('div'); d.className='sp';
+      const s=Math.random()*6+3;
+      d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;background:${['#ff3a7a','#ffb3cc','#fff0f5','#ff6ba8'][Math.floor(Math.random()*4)]}`;
+      sp.appendChild(d);
+    }
+
+    /* floating hearts (background) */
+    const fh = document.getElementById('fhearts');
+    [10,18,27,36,45,55,64,73,82,91].forEach((left,i)=>{
+      const d=document.createElement('div'); d.className='fh';
+      d.style.cssText=`left:${left}%;bottom:${5+Math.random()*10}%;animation-delay:${i*0.4}s;animation-duration:${3+Math.random()*2}s;width:14px;height:14px;`;
+      const c=['#ff3a7a','#ff6ba8','#ffb3cc','#db3a65'][Math.floor(Math.random()*4)];
+      d.innerHTML=`<svg viewBox="0 0 20 19" xmlns="http://www.w3.org/2000/svg" width="14" height="14"><path d="M10 17C10 17 2 12 2 6C2 3 4 1 7 1C8.5 1 9.5 1.8 10 3C10.5 1.8 11.5 1 13 1C16 1 18 3 18 6C18 12 10 17 10 17Z" fill="${c}"/></svg>`;
+      fh.appendChild(d);
+    });
+
+    /* inner floating hearts (inside the heart shape) */
+    const ih = document.getElementById('innerHearts');
+    [15,35,55,75,85].forEach((left,i)=>{
+      const d=document.createElement('div'); d.className='fh';
+      d.style.cssText=`left:${left}%;bottom:10%;animation-delay:${i*0.6+0.3}s;animation-duration:${2.2+Math.random()}s;width:10px;height:10px;`;
+      const c=['#ff3a7a','#ffb3cc','#fff0f5'][Math.floor(Math.random()*3)];
+      d.innerHTML=`<svg viewBox="0 0 20 19" xmlns="http://www.w3.org/2000/svg" width="10" height="10"><path d="M10 17C10 17 2 12 2 6C2 3 4 1 7 1C8.5 1 9.5 1.8 10 3C10.5 1.8 11.5 1 13 1C16 1 18 3 18 6C18 12 10 17 10 17Z" fill="${c}"/></svg>`;
+      ih.appendChild(d);
+    });
+
+    /* gallery click → swap center photo */
+    const mainPhoto = document.getElementById('mainPhoto');
+    const photoPlaceholder = document.getElementById('photoPlaceholder');
+
+    document.querySelectorAll('.gallery-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const src = item.dataset.src;
+        if (!src) return;
+
+        mainPhoto.classList.remove('swapping');
+        void mainPhoto.offsetWidth;
+        mainPhoto.src = src;
+        mainPhoto.style.display = 'block';
+        photoPlaceholder.style.display = 'none';
+        mainPhoto.classList.add('swapping');
+
+        document.querySelectorAll('.gallery-item').forEach(g=>g.classList.remove('selected'));
+        item.classList.add('selected');
+      });
+    });
+
+    /* handle broken images gracefully */
+    mainPhoto.addEventListener('error', () => {
+      mainPhoto.style.display = 'none';
+      photoPlaceholder.style.display = 'flex';
+    });
+  </script>
+</body>
+</html>

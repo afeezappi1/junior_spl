@@ -1,0 +1,188 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff7eb3, #ff758c, #ff6e61);
+    display: flex; align-items: center; justify-content: center;
+    font-family: Arial, sans-serif; color: #fff; overflow: hidden;
+  }
+  .container { text-align: center; padding: 2rem 1rem; }
+  h2 { font-size: clamp(1.2rem, 4vw, 1.8rem); margin-bottom: 2rem; letter-spacing: 0.5px; }
+
+  .card {
+    width: min(420px, 90vw);
+    aspect-ratio: 4/3;
+    margin: 0 auto;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .confetti-canvas {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+
+  .message {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 1.5rem;
+  }
+
+  .emoji-burst {
+    font-size: clamp(2.5rem, 8vw, 3.5rem);
+    opacity: 0;
+    transform: scale(0.3) rotate(-15deg);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .emoji-burst.show { opacity: 1; transform: scale(1) rotate(0deg); }
+
+  .greeting-text {
+    font-family: 'Pacifico', cursive, Arial;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    color: #ff6e61;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s;
+  }
+  .greeting-text.show { opacity: 1; transform: translateY(0); }
+
+  .sub-text {
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    color: #888;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease 0.6s, transform 0.5s ease 0.6s;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+  .sub-text.show { opacity: 1; transform: translateY(0); }
+
+  .dots {
+    display: flex; gap: 8px; margin-top: 4px;
+    opacity: 0; transition: opacity 0.5s ease 0.9s;
+  }
+  .dots.show { opacity: 1; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+  .dot:nth-child(1){ background:#ff7eb3; animation-delay:0s; }
+  .dot:nth-child(2){ background:#ff758c; animation-delay:0.2s; }
+  .dot:nth-child(3){ background:#ff6e61; animation-delay:0.4s; }
+  @keyframes bounce {
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+  }
+
+  .btn-wrap {
+    margin-top: 2rem;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+  .btn-wrap.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .button {
+    display: inline-block;
+    padding: 13px 32px;
+    font-size: 16px;
+    color: #fff;
+    background: #6200ea;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+  .button:hover { background: #3700b3; transform: scale(1.08); }
+
+  @media(max-width:480px){
+    .button { width: 90%; display: block; }
+  }
+</style>
+
+<div class="container">
+  <h2>Hey Ruchita, my junior! What's up? 😊</h2>
+
+  <div class="card">
+    <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+    <div class="message">
+      <div class="emoji-burst" id="emojiBurst">🎉</div>
+      <div class="greeting-text" id="greetingText">Hey there!</div>
+      <div class="sub-text" id="subText">So glad you're here. Something special is waiting for you on the next page — just for you!</div>
+      <div class="dots" id="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-wrap" id="btnWrap">
+    <a class="button" href="home.html">click to enjoy next page</a>
+  </div>
+</div>
+
+<script>
+  setTimeout(() => document.getElementById('emojiBurst').classList.add('show'), 400);
+  setTimeout(() => document.getElementById('greetingText').classList.add('show'), 700);
+  setTimeout(() => document.getElementById('subText').classList.add('show'), 1000);
+  setTimeout(() => document.getElementById('dots').classList.add('show'), 1300);
+  setTimeout(() => document.getElementById('btnWrap').classList.add('show'), 3200);
+
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let running = false;
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+
+  function createParticles() {
+    particles = [];
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 5 + 3,
+        color: ['#ff7eb3','#ff758c','#ff6e61','#6200ea','#ffd700','#00c9a7'][Math.floor(Math.random()*6)],
+        vx: (Math.random() - 0.5) * 2,
+        vy: Math.random() * 2 + 1,
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 6
+      });
+    }
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 2);
+      ctx.restore();
+      p.x += p.vx;
+      p.y += p.vy;
+      p.angle += p.spin;
+      if (p.y > canvas.height) p.y = -10;
+    });
+    if (running) requestAnimationFrame(drawParticles);
+  }
+
+  setTimeout(() => {
+    running = true;
+    createParticles();
+    drawParticles();
+    setTimeout(() => { running = false; ctx.clearRect(0,0,canvas.width,canvas.height); }, 3000);
+  }, 500);
+</script>
